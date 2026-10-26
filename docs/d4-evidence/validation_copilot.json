@@ -1,0 +1,14 @@
+{
+ "url": "https://copilot.corp.local/v1/chat/completions",
+ "profile": "default",
+ "n_sessions": 20,
+ "n_gaps": 2440,
+ "delay_ks_D": 0.30984,
+ "delay_ks_p": 0.0,
+ "delay_obs_mean_ms": 14.573,
+ "delay_ref_mean_ms": 13.113,
+ "ttft_ks_D": 0.3,
+ "read_size_mean_B": 169.41,
+ "threshold": 0.15,
+ "pass": false
+}

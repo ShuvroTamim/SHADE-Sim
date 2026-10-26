@@ -1,0 +1,252 @@
+name: shade-sim
+
+# ---------------------------------------------------------------------------
+# SHADE-Sim D1-D2 skeleton
+#   corp  172.28.0.0/24  <-- Zeek captures here (pre-NAT, real endpoint IPs)
+#   inet  172.29.0.0/24  <-- emulated "internet"
+# Both networks are internal:true, so nothing can reach the real internet.
+# ---------------------------------------------------------------------------
+
+x-endpoint: &endpoint
+  build: ./endpoint
+  image: shade/endpoint:0.1
+  cap_add: ["NET_ADMIN"]
+  dns: [172.28.0.2]
+  volumes:
+    - certs:/certs:ro
+    - ./data/labels:/labels
+    - ./calibrate:/calibrate:ro
+    - ./calibrate/profiles:/profiles:ro
+    - ./agent:/agent:ro
+    - ./evasion:/evasion:ro
+  depends_on:
+    ca: {condition: service_completed_successfully}
+    gw: {condition: service_started}
+  restart: unless-stopped
+
+x-mock: &mock
+  build: ./mock
+  image: shade/mock:0.2
+  cap_add: ["NET_ADMIN"]
+  volumes:
+    - certs:/certs:ro
+    - ./calibrate/profiles:/profiles:ro
+    - ./data/labels:/labels
+  environment:
+    PROFILE: /profiles/${PROFILE_NAME:-default}.json
+    RATE_SCALE: ${RATE_SCALE:-1.0}
+    STREAM_MODE: ${STREAM_MODE:-sse}
+    PAD_TO: ${PAD_TO:-0}
+    SEED: ${SEED:-0}
+  depends_on:
+    ca: {condition: service_completed_successfully}
+  restart: unless-stopped
+
+services:
+
+  # --- one-shot internal certificate authority -----------------------------
+  ca:
+    build: ./ca
+    image: shade/ca:0.1
+    network_mode: none          # air-gapped: it only needs openssl and the volume
+    volumes:
+      - certs:/certs
+    restart: "no"
+
+  # --- authoritative DNS for the emulated internet -------------------------
+  dns:
+    image: coredns/coredns:1.11.3
+    command: ["-conf", "/etc/coredns/Corefile"]
+    volumes:
+      - ./dns/Corefile:/etc/coredns/Corefile:ro
+    networks:
+      corp:  {ipv4_address: 172.28.0.53}
+      inet:  {ipv4_address: 172.29.0.53}
+    restart: unless-stopped
+
+  # --- routing gateway: the only path from corp to inet --------------------
+  gw:
+    build: ./gateway
+    image: shade/gateway:0.1
+    cap_add: ["NET_ADMIN", "NET_RAW"]
+    sysctls:
+      net.ipv4.ip_forward: 1
+    networks:
+      - corp
+      - inet
+    volumes:
+      - ./data/pcap:/pcap
+    restart: unless-stopped
+
+  # --- Zeek sensor: shares the gateway's network namespace -----------------
+  zeek:
+    build: ./zeek
+    image: shade/zeek:0.1
+    network_mode: "service:gw"
+    cap_add: ["NET_ADMIN", "NET_RAW"]
+    environment:
+      CAPTURE_CIDR: "172.28.0."      # capture on the corp-side interface
+      ZEEK_JSON: "0"                 # set to 1 for JSON logs
+    volumes:
+      - ./data/zeek:/logs
+      - ./zeek/local.zeek:/opt/shade/local.zeek:ro
+    depends_on:
+      gw: {condition: service_started}
+    restart: unless-stopped
+
+  # --- emulated external services ------------------------------------------
+  svc-openai:
+    <<: *mock
+    environment:
+      SVC_NAME: svc-openai
+      SVC_DOMAINS: "api.openai.mock"
+      PROVIDER_STYLE: openai
+      PROFILE: /profiles/${PROFILE_NAME:-default}.json
+      RATE_SCALE: ${RATE_SCALE:-1.0}
+      STREAM_MODE: ${STREAM_MODE:-sse}
+      PAD_TO: ${PAD_TO:-0}
+      SEED: ${SEED:-0}
+    networks: {inet: {ipv4_address: 172.29.0.10}}
+
+  svc-anthropic:
+    <<: *mock
+    environment:
+      SVC_NAME: svc-anthropic
+      SVC_DOMAINS: "api.anthropic.mock"
+      PROVIDER_STYLE: anthropic
+      PROFILE: /profiles/${PROFILE_NAME:-default}.json
+      RATE_SCALE: ${RATE_SCALE:-1.0}
+      STREAM_MODE: ${STREAM_MODE:-sse}
+      PAD_TO: ${PAD_TO:-0}
+      SEED: ${SEED:-0}
+    networks: {inet: {ipv4_address: 172.29.0.11}}
+
+  svc-hf:
+    <<: *mock
+    environment:
+      SVC_NAME: svc-hf
+      SVC_DOMAINS: "huggingface.mock"
+      PROVIDER_STYLE: generic
+      PROFILE: /profiles/${PROFILE_NAME:-default}.json
+      RATE_SCALE: ${RATE_SCALE:-1.0}
+      STREAM_MODE: ${STREAM_MODE:-sse}
+      PAD_TO: ${PAD_TO:-0}
+      SEED: ${SEED:-0}
+    networks: {inet: {ipv4_address: 172.29.0.12}}
+
+  svc-web:
+    <<: *mock
+    environment:
+      SVC_NAME: svc-web
+      SVC_DOMAINS: "www.news.mock,cdn.static.mock"
+      PROVIDER_STYLE: generic
+      PROFILE: /profiles/${PROFILE_NAME:-default}.json
+      RATE_SCALE: ${RATE_SCALE:-1.0}
+      STREAM_MODE: ${STREAM_MODE:-sse}
+      PAD_TO: ${PAD_TO:-0}
+      SEED: ${SEED:-0}
+    networks: {inet: {ipv4_address: 172.29.0.20}}
+
+  svc-saas:
+    <<: *mock
+    environment:
+      SVC_NAME: svc-saas
+      SVC_DOMAINS: "saas.crm.mock"
+      PROVIDER_STYLE: generic
+      PROFILE: /profiles/${PROFILE_NAME:-default}.json
+      RATE_SCALE: ${RATE_SCALE:-1.0}
+      STREAM_MODE: ${STREAM_MODE:-sse}
+      PAD_TO: ${PAD_TO:-0}
+      SEED: ${SEED:-0}
+    networks: {inet: {ipv4_address: 172.29.0.21}}
+
+  # sanctioned internal AI tool -- the false-positive trap
+  svc-copilot:
+    <<: *mock
+    environment:
+      SVC_NAME: svc-copilot
+      SVC_DOMAINS: "copilot.corp.local"
+      PROVIDER_STYLE: openai
+      PROFILE: /profiles/${PROFILE_NAME:-default}.json
+      RATE_SCALE: ${RATE_SCALE:-1.0}
+      STREAM_MODE: ${STREAM_MODE:-sse}
+      PAD_TO: ${PAD_TO:-0}
+      SEED: ${SEED:-0}
+    networks: {inet: {ipv4_address: 172.29.0.30}}
+
+  # --- evasion infrastructure (D12-D13) ------------------------------------
+  # Started only for the relevant condition:
+  #   docker compose --profile evasion up -d svc-proxy svc-tunnel
+  svc-proxy:
+    build: ./evasion
+    image: shade/evasion:0.1
+    profiles: ["evasion"]
+    command: ["python3","-u","/evasion/proxy.py"]
+    environment:
+      SVC_NAME: svc-proxy
+      UPSTREAM_HOST: api.openai.mock
+      UPSTREAM_IP: 172.29.0.10
+      UPSTREAM_PORT: "443"
+    volumes:
+      - certs:/certs:ro
+    dns: [172.29.0.53]
+    networks: {inet: {ipv4_address: 172.29.0.40}}
+    depends_on:
+      ca: {condition: service_completed_successfully}
+    restart: unless-stopped
+
+  svc-tunnel:
+    build: ./evasion
+    image: shade/evasion:0.1
+    profiles: ["evasion"]
+    command: ["python3","-u","/evasion/tunnel.py","exit","--port","443","--svc","svc-tunnel"]
+    volumes:
+      - certs:/certs:ro
+    dns: [172.29.0.53]
+    networks: {inet: {ipv4_address: 172.29.0.41}}
+    depends_on:
+      ca: {condition: service_completed_successfully}
+    restart: unless-stopped
+
+  # --- employee endpoints (generated by scripts/gen_endpoints.py) ---
+  emp-01: {<<: *endpoint, hostname: emp-01, environment: {GW_IP: 172.28.0.2, EMP_ID: emp-01, PERSONA: benign}, networks: {corp: {ipv4_address: 172.28.0.101}}}
+  emp-02: {<<: *endpoint, hostname: emp-02, environment: {GW_IP: 172.28.0.2, EMP_ID: emp-02, PERSONA: benign}, networks: {corp: {ipv4_address: 172.28.0.102}}}
+  emp-03: {<<: *endpoint, hostname: emp-03, environment: {GW_IP: 172.28.0.2, EMP_ID: emp-03, PERSONA: benign}, networks: {corp: {ipv4_address: 172.28.0.103}}}
+  emp-04: {<<: *endpoint, hostname: emp-04, environment: {GW_IP: 172.28.0.2, EMP_ID: emp-04, PERSONA: sanctioned}, networks: {corp: {ipv4_address: 172.28.0.104}}}
+  emp-05: {<<: *endpoint, hostname: emp-05, environment: {GW_IP: 172.28.0.2, EMP_ID: emp-05, PERSONA: shadow}, networks: {corp: {ipv4_address: 172.28.0.105}}}
+  emp-06: {<<: *endpoint, hostname: emp-06, environment: {GW_IP: 172.28.0.2, EMP_ID: emp-06, PERSONA: shadow-eng}, networks: {corp: {ipv4_address: 172.28.0.106}}}
+  emp-07: {<<: *endpoint, hostname: emp-07, environment: {GW_IP: 172.28.0.2, EMP_ID: emp-07, PERSONA: shadow-hr}, networks: {corp: {ipv4_address: 172.28.0.107}}}
+  emp-08: {<<: *endpoint, hostname: emp-08, environment: {GW_IP: 172.28.0.2, EMP_ID: emp-08, PERSONA: mixed}, networks: {corp: {ipv4_address: 172.28.0.108}}}
+  emp-09: {<<: *endpoint, hostname: emp-09, environment: {GW_IP: 172.28.0.2, EMP_ID: emp-09, PERSONA: benign}, networks: {corp: {ipv4_address: 172.28.0.109}}}
+  emp-10: {<<: *endpoint, hostname: emp-10, environment: {GW_IP: 172.28.0.2, EMP_ID: emp-10, PERSONA: benign}, networks: {corp: {ipv4_address: 172.28.0.110}}}
+  emp-11: {<<: *endpoint, hostname: emp-11, environment: {GW_IP: 172.28.0.2, EMP_ID: emp-11, PERSONA: benign}, networks: {corp: {ipv4_address: 172.28.0.111}}}
+  emp-12: {<<: *endpoint, hostname: emp-12, environment: {GW_IP: 172.28.0.2, EMP_ID: emp-12, PERSONA: sanctioned}, networks: {corp: {ipv4_address: 172.28.0.112}}}
+  emp-13: {<<: *endpoint, hostname: emp-13, environment: {GW_IP: 172.28.0.2, EMP_ID: emp-13, PERSONA: shadow}, networks: {corp: {ipv4_address: 172.28.0.113}}}
+  emp-14: {<<: *endpoint, hostname: emp-14, environment: {GW_IP: 172.28.0.2, EMP_ID: emp-14, PERSONA: shadow-eng}, networks: {corp: {ipv4_address: 172.28.0.114}}}
+  emp-15: {<<: *endpoint, hostname: emp-15, environment: {GW_IP: 172.28.0.2, EMP_ID: emp-15, PERSONA: shadow-hr}, networks: {corp: {ipv4_address: 172.28.0.115}}}
+  emp-16: {<<: *endpoint, hostname: emp-16, environment: {GW_IP: 172.28.0.2, EMP_ID: emp-16, PERSONA: mixed}, networks: {corp: {ipv4_address: 172.28.0.116}}}
+  emp-17: {<<: *endpoint, hostname: emp-17, environment: {GW_IP: 172.28.0.2, EMP_ID: emp-17, PERSONA: benign}, networks: {corp: {ipv4_address: 172.28.0.117}}}
+  emp-18: {<<: *endpoint, hostname: emp-18, environment: {GW_IP: 172.28.0.2, EMP_ID: emp-18, PERSONA: benign}, networks: {corp: {ipv4_address: 172.28.0.118}}}
+  emp-19: {<<: *endpoint, hostname: emp-19, environment: {GW_IP: 172.28.0.2, EMP_ID: emp-19, PERSONA: benign}, networks: {corp: {ipv4_address: 172.28.0.119}}}
+  emp-20: {<<: *endpoint, hostname: emp-20, environment: {GW_IP: 172.28.0.2, EMP_ID: emp-20, PERSONA: sanctioned}, networks: {corp: {ipv4_address: 172.28.0.120}}}
+  emp-21: {<<: *endpoint, hostname: emp-21, environment: {GW_IP: 172.28.0.2, EMP_ID: emp-21, PERSONA: shadow}, networks: {corp: {ipv4_address: 172.28.0.121}}}
+  emp-22: {<<: *endpoint, hostname: emp-22, environment: {GW_IP: 172.28.0.2, EMP_ID: emp-22, PERSONA: shadow-eng}, networks: {corp: {ipv4_address: 172.28.0.122}}}
+  emp-23: {<<: *endpoint, hostname: emp-23, environment: {GW_IP: 172.28.0.2, EMP_ID: emp-23, PERSONA: shadow-hr}, networks: {corp: {ipv4_address: 172.28.0.123}}}
+  emp-24: {<<: *endpoint, hostname: emp-24, environment: {GW_IP: 172.28.0.2, EMP_ID: emp-24, PERSONA: mixed}, networks: {corp: {ipv4_address: 172.28.0.124}}}
+
+networks:
+  corp:
+    driver: bridge
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+    ipam: {config: [{subnet: 172.28.0.0/24}]}
+  inet:
+    driver: bridge
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+    ipam: {config: [{subnet: 172.29.0.0/24}]}
+
+volumes:
+  certs:

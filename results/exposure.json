@@ -1,0 +1,200 @@
+{
+ "created_utc": "2026-09-12T05:34:15.788651+00:00",
+ "source_results": "results.json",
+ "source_dataset_sha256": "58c6c6c3a39edd21233d5d46bad0e8bb30becf4317df116fd647b8fe8ba32231",
+ "detector_recall_used": {
+  "B0-blocklist": {
+   "E0": 1.0,
+   "E1": 0.5345911949685535,
+   "E2": 1.0,
+   "E3": 1.0,
+   "E5": 0.0
+  },
+  "B1-trees": {
+   "E0": 0.9974930729647711,
+   "E1": 0.9433962264150944,
+   "E2": 0.5084745762711864,
+   "E3": 0.9894736842105263,
+   "E5": 0.0
+  },
+  "B2-sequence": {
+   "E0": 0.979152922549149,
+   "E1": 0.9874213836477987,
+   "E2": 0.7288135593220338,
+   "E3": 1.0
+  },
+  "B3-anomaly": {
+   "E0": 0.2923982869379015,
+   "E1": 0.30927835051546393,
+   "E2": 0.0,
+   "E3": 0.06779661016949153
+  }
+ },
+ "parameters": {
+  "roles": {
+   "marketing": {
+    "share": 0.18,
+    "propensity": 0.75,
+    "sessions": 4.0,
+    "pii": 0.35
+   },
+   "engineering": {
+    "share": 0.22,
+    "propensity": 0.65,
+    "sessions": 5.0,
+    "pii": 0.2
+   },
+   "hr": {
+    "share": 0.1,
+    "propensity": 0.55,
+    "sessions": 2.5,
+    "pii": 0.8
+   },
+   "legal": {
+    "share": 0.08,
+    "propensity": 0.4,
+    "sessions": 2.0,
+    "pii": 0.7
+   },
+   "finance": {
+    "share": 0.12,
+    "propensity": 0.45,
+    "sessions": 2.5,
+    "pii": 0.6
+   },
+   "operations": {
+    "share": 0.3,
+    "propensity": 0.3,
+    "sessions": 1.5,
+    "pii": 0.25
+   }
+  },
+  "evasion_mix": {
+   "R1": {
+    "E0": 0.25,
+    "E1": 0.3,
+    "E2": 0.05,
+    "E3": 0.05,
+    "E4": 0.2,
+    "E5": 0.15
+   },
+   "R2": {
+    "E0": 0.2,
+    "E1": 0.32,
+    "E2": 0.06,
+    "E3": 0.05,
+    "E4": 0.22,
+    "E5": 0.15
+   },
+   "R3": {
+    "E0": 0.7,
+    "E1": 0.1,
+    "E2": 0.04,
+    "E3": 0.03,
+    "E4": 0.08,
+    "E5": 0.05
+   }
+  },
+  "propensity_multiplier": {
+   "R1": 1.0,
+   "R2": 0.95,
+   "R3": 0.35
+  },
+  "regime_detector": {
+   "R1": null,
+   "R2": "B0-blocklist",
+   "R3": "B1-trees"
+  },
+  "entities_mean": 2.4,
+  "employees": 200,
+  "days": 5,
+  "trials": 2000,
+  "seed": 42
+ },
+ "baseline": {
+  "R1": {
+   "regime": "R1",
+   "label": "Prohibition (no sanctioned tool, no detector)",
+   "detector": "none",
+   "mean_entities_per_1000_empdays": 4530.690395687387,
+   "median_entities_per_1000_empdays": 4538.2798393581725,
+   "ci95_low": 3969.3714465930047,
+   "ci95_high": 5066.384390551947,
+   "mean_detected_fraction": 0.0,
+   "mean_shadow_sessions_per_1000_empdays": 1489.3975,
+   "trials": 2000
+  },
+  "R2": {
+   "regime": "R2",
+   "label": "Blocklist + monitoring",
+   "detector": "B0-blocklist",
+   "mean_entities_per_1000_empdays": 2228.4575392286806,
+   "median_entities_per_1000_empdays": 2223.913721566374,
+   "ci95_low": 1895.3943232624758,
+   "ci95_high": 2600.112716468424,
+   "mean_detected_fraction": 0.4814618818909824,
+   "mean_shadow_sessions_per_1000_empdays": 1412.461,
+   "trials": 2000
+  },
+  "R3": {
+   "regime": "R3",
+   "label": "Controlled enablement + behavioural detection",
+   "detector": "B1-trees",
+   "mean_entities_per_1000_empdays": 246.32057372577873,
+   "median_entities_per_1000_empdays": 244.05947407633892,
+   "ci95_low": 154.22319579985663,
+   "ci95_high": 350.04843911710987,
+   "mean_detected_fraction": 0.8431010668071546,
+   "mean_shadow_sessions_per_1000_empdays": 518.1465,
+   "trials": 2000
+  }
+ },
+ "r1_over_r3_ratio": 18.393471268588662,
+ "verdict": "R3 leaks LESS than R1",
+ "caveat": "Propensity, evasion mix and PII density are modelling judgements informed by survey findings, not measurements from this project. Report the sweep, not the point estimate.",
+ "sweep": [
+  {
+   "condition": "propensity x0.5",
+   "R1": 2254.9524826857787,
+   "R2": 1107.2098628002648,
+   "R3": 123.89544032160047,
+   "r1_over_r3": 18.20044770681234
+  },
+  {
+   "condition": "propensity x1.5",
+   "R1": 6553.471997351399,
+   "R2": 3257.7322114044796,
+   "R3": 374.22843698135847,
+   "r1_over_r3": 17.51195620037247
+  },
+  {
+   "condition": "evasion x0.5",
+   "R1": 4518.6350441585455,
+   "R2": 1119.3546512446158,
+   "R3": 127.43944724724835,
+   "r1_over_r3": 35.4571142747648
+  },
+  {
+   "condition": "evasion x1.5",
+   "R1": 4518.6350441585455,
+   "R2": 2719.9311325069834,
+   "R3": 368.5254218134914,
+   "r1_over_r3": 12.261393045621153
+  },
+  {
+   "condition": "pii x0.5",
+   "R1": 2271.225997760882,
+   "R2": 1112.7012725369145,
+   "R3": 124.01926466707808,
+   "r1_over_r3": 18.3134935032702
+  },
+  {
+   "condition": "pii x1.5",
+   "R1": 6571.7395661288565,
+   "R2": 3235.284884432935,
+   "R3": 356.5497084217065,
+   "r1_over_r3": 18.431482093251862
+  }
+ ],
+ "conclusion_robust": true
+}

@@ -1,0 +1,63 @@
+
+== 1. containers running
+  PASS  gw up
+  PASS  dns up
+  PASS  zeek up
+  PASS  svc-openai up
+  PASS  svc-anthropic up
+  PASS  svc-hf up
+  PASS  svc-web up
+  PASS  svc-saas up
+  PASS  svc-copilot up
+  PASS  emp-01 up
+  PASS  emp-02 up
+  PASS  emp-03 up
+  PASS  emp-04 up
+  PASS  emp-05 up
+  PASS  emp-06 up
+  PASS  emp-07 up
+  PASS  emp-08 up
+
+== 2. CA material present
+  PASS  rootCA.pem visible to endpoints
+
+== 3. endpoint default route via gateway
+  PASS  emp-01 default route: default via 172.28.0.2 dev eth0 
+
+== 4. DNS resolution
+  PASS  api.openai.mock -> 
+== -1
+  PASS  copilot.corp.local -> 
+== -1
+  PASS  www.news.mock -> 
+== -1
+
+== 5. TLS to each service (cert must validate against internal CA)
+  PASS  https://api.openai.mock/health -> 200
+  PASS  https://api.anthropic.mock/health -> 200
+  PASS  https://huggingface.mock/health -> 200
+  PASS  https://www.news.mock/health -> 200
+  PASS  https://saas.crm.mock/health -> 200
+  PASS  https://copilot.corp.local/health -> 200
+
+== 6. generating labelled traffic on all 8 endpoints
+  ...traffic generated, waiting 15s for Zeek to flush
+
+== 7. Zeek logs
+  PASS  conn.log exists, 589 records
+  PASS  ssl.log exists, 112 records
+  PASS  dns.log exists, 476 records
+
+== 8. conn.log preserves real endpoint IPs (pre-NAT capture)
+  PASS  8 distinct endpoint IPs in conn.log
+
+== 9. ssl.log contains SNI for AI and sanctioned destinations
+  PASS  SNI 'api.openai.mock' present
+  PASS  SNI 'copilot.corp.local' present
+
+== 10. ground-truth label file
+  PASS  events.csv has      200 rows
+
+===============================
+ PASS: 35   FAIL: 0
+ D1-D2 GATE: CLEARED -> proceed to D3-D4 (timing calibration)

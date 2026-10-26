@@ -1,0 +1,23 @@
+. {
+    hosts {
+        # All mock hostnames now resolve to gw's own corp-IP -- employees
+        # connect here and gw relays each connection to the real backend
+        # based on the TLS SNI hostname (see gateway/sni_proxy.py). This
+        # replaced direct IP resolution to the inet-side addresses after
+        # IP-level forwarding through gw proved unreliable on this Docker
+        # Desktop installation.
+        172.28.0.2  api.openai.mock
+        172.28.0.2  api.anthropic.mock
+        172.28.0.2  huggingface.mock
+        172.28.0.2  www.news.mock
+        172.28.0.2  cdn.static.mock
+        172.28.0.2  saas.crm.mock
+        172.28.0.2  copilot.corp.local
+        172.28.0.2  cdn.assets-cache.mock
+        172.28.0.2  vpn.exit-node.mock
+        ttl 60
+        fallthrough
+    }
+    log
+    errors
+}

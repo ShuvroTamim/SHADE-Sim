@@ -1,0 +1,386 @@
+% =========================================================================
+% SHADE-Bench references
+%
+% VERIFICATION STATUS is marked on every entry. All 19 entries were checked
+% in a full verification pass (Aug 2026): (a) does the source genuinely
+% exist, and (b) does it actually support the specific claim the paper text
+% attributes to it. See notes on each entry for the verdict and sources
+% used. One entry (puthal2025shadowai) initially FAILED verification due to
+% a wrong venue in the original entry; RESOLVED 17 Sep 2026 after obtaining
+% the actual paper via institutional IEEE Xplore access -- see its note.
+% =========================================================================
+
+% --- VERIFIED: supplied directly by the supervisor as source material -----
+
+@article{silic2025shadowai,
+  author  = {Silic, Mario and Silic, Dario and Kind-Tr{\"u}ller, Kathrin},
+  title   = {From Shadow {IT} to Shadow {AI}---Threats, Risks and
+             Opportunities for Organizations},
+  journal = {Strategic Change},
+  year    = {2025},
+  doi     = {10.1002/jsc.2682},
+  annote    = {VERIFIED. Existence/metadata reconfirmed independently via
+             Unpaywall (authors, journal, June 24 2025 publication date all
+             match). Article is paywalled -- the specific figures quoted in
+             the paper's prose ("surveying 140 professionals", interview
+             claims) could NOT be independently confirmed against the full
+             text. A secondary source citing this paper corroborates its
+             general finding of a "governance drift zone where formal
+             policies exist but lack practical enforcement", which matches
+             our characterization. Recommend the student manually check the
+             140-professionals figure against the source PDF before final
+             submission}
+}
+
+@inproceedings{puthal2025shadowai,
+  author    = {Puthal, Deepak and Ray, Niranjan Kumar and Mohanty, Saraju P.},
+  title     = {Shadow {AI} and the Expanding Attack Surface: Risks, Threats,
+               and Countermeasures},
+  booktitle = {2025 OITS International Conference on Information Technology
+               (OCIT)},
+  year      = {2025},
+  pages     = {973--978},
+  doi       = {10.1109/OCIT66168.2025.11400389},
+  annote      = {VERIFIED (17 Sep 2026). The original bibliography entry had
+               the WRONG VENUE ("Proc. IEEE", pp. 977--), which is why the
+               initial verification pass found nothing -- the paper itself
+               is genuine. Student obtained the actual PDF via Flinders
+               University's IEEE Xplore access and confirmed the paper's
+               full text directly against every specific claim in the
+               Introduction's prose: the paper does propose a four-tier
+               framework (Governance and Policy as the explicit "base
+               layer"; Technological Countermeasures; Behavioural/Cultural;
+               Zero-Trust Integration); its own Table II lists "Discovery
+               and Inventory -- Automated asset detection" as a named
+               countermeasure; its text states these systems "use network
+               traffic, endpoint detection and response systems, cloud
+               service provider application programming interfaces...to
+               locate training and inference activities" (near-verbatim
+               match to the paper's "network traffic, endpoint detection
+               telemetry, and cloud provider APIs" phrasing); it explicitly
+               defines a "Centralized AI Model Registry...a single source
+               of truth for all models"; and Section III.D states "no AI
+               model, be it sanctioned or shadow, is assumed to be trusted"
+               (zero-trust). The paper's three "case studies" are also
+               confirmed to be unsourced, unnamed narrative illustrations
+               with no empirical detector, dataset, or accuracy/latency/FPR
+               measurement anywhere -- matching the paper's characterisation
+               of it as "coherent...also entirely unvalidated."}
+}
+
+@article{alamir2025edge,
+  author  = {Alamir, R. and Noor, A. and Almukhalfi, H. and Almukhlifi, R. and
+             Noor, T. H.},
+  title   = {{AI}-Enhanced Cybersecurity in Edge Computing: Threats,
+             Solutions, and Future Directions},
+  journal = {ACM Computing Surveys},
+  volume  = {58},
+  number  = {11},
+  year    = {2026},
+  doi     = {10.1145/3801741},
+  annote    = {VERIFIED existence/metadata via Crossref (published online Apr
+             21 2026, print Aug 30 2026 -- note: NOT 2025 as originally
+             listed, correct year is 2026). Full text/abstract could not be
+             accessed (ACM DL returned 403 to automated fetch) so the
+             specific percentages quoted in the paper's prose (29%
+             supervised ML, 48% anomaly detection, 42% IDS, 81%
+             simulation-only) remain UNVERIFIED against the primary text.
+             The general character of the claim (heavy reliance on
+             simulation, inconsistent metric reporting) is a typical finding
+             for this type of survey, but recommend the student check these
+             four specific percentages against the PDF via institutional
+             ACM access before submission}
+}
+
+% --- LLM traffic side channels --------------------------------------------
+
+@article{mcdonald2025whisperleak,
+  author  = {McDonald, Geoff and others},
+  title   = {Whisper Leak: A Side-Channel Attack on Large Language Models},
+  journal = {arXiv preprint arXiv:2511.03675},
+  year    = {2025},
+  annote    = {VERIFIED (Microsoft Research publication, tests 28 popular
+             LLMs, achieves >98% AUPRC on many models via encrypted
+             packet-size/timing patterns to classify prompt topic). The
+             classification claim is accurate. HOWEVER the paper's mitigation
+             claim was overstated in the prose and has been corrected in
+             shade-bench.tex: the source tests random padding, token
+             batching, and packet injection INDEPENDENTLY, not combined, and
+             explicitly concludes no single mitigation eliminates the
+             vulnerability -- residual vulnerability remains even after
+             mitigation. Still an arXiv preprint as of this check; confirm no
+             peer-reviewed version has since appeared}
+}
+
+@inproceedings{weiss2024keylogging,
+  author    = {Weiss, Roy and others},
+  title     = {What Was Your Prompt? {A} Remote Keylogging Attack on
+               {AI} Assistants},
+  booktitle = {USENIX Security Symposium},
+  year      = {2024},
+  annote      = {VERIFIED via the official USENIX PDF. Exploits the
+               token-length side channel as described: encrypted packet
+               sizes reveal individual token lengths, reassembled via
+               fine-tuned T5 models. Reported results: ~27--29% of responses
+               reconstructed with high similarity (cosine >0.9), 38% of
+               multi-sentence responses compromised, 52.7% of first segments
+               inferred, demonstrated against ChatGPT-4 and Microsoft
+               Copilot. The paper's "reconstructing a substantial fraction of
+               model outputs" phrasing is a fair, appropriately hedged
+               summary -- no exaggeration found}
+}
+
+@misc{carlini2024timing,
+  author = {Carlini, Nicholas and Nasr, Milad},
+  title  = {Remote Timing Attacks on Efficient Language Model Inference},
+  year   = {2024},
+  annote   = {VERIFIED. Confirmed real, correctly titled, arXiv:2410.17175
+            [cs.CR], Oct. 2024 -- still an arXiv preprint as of this check,
+            not a named conference proceeding; verify no updated
+            peer-reviewed venue before final submission. Abstract confirms
+            it targets timing leakage from speculative sampling/parallel
+            decoding and other serving-side efficiency optimizations,
+            recovering conversation topics/content and PII via network
+            timing. The paper's characterization ("exploit timing variation
+            introduced by inference optimisations such as speculative
+            decoding") is accurate}
+}
+
+@article{gu2024tokencount,
+  author  = {Zhang, Tianchen and Saileshwar, Gururaj and Lie, David},
+  title   = {Time Will Tell: Timing Side Channels via Output Token Count in
+             Large Language Models},
+  journal = {arXiv preprint arXiv:2412.15431},
+  year    = {2024},
+  annote    = {VERIFIED but author list was WRONG and has been corrected: the
+             draft's guessed "Gu, Tianchen and others" does not exist -- the
+             real authors are Tianchen Zhang, Gururaj Saileshwar, and David
+             Lie (University of Toronto; corroborated independently by first
+             author's MASc thesis). Title/arXiv number were already correct.
+             The attributed claim is accurate: the paper explicitly states
+             its attack "works even if the LLM operates in non-streaming
+             mode," directly supporting the citing sentence. Bibtex key left
+             unchanged (gu2024tokencount) -- only one \cite{} usage in
+             shade-bench.tex, confirmed via grep, so renaming was unnecessary
+             and avoided to reduce risk}
+}
+
+@article{netecho2025,
+  author  = {Zhang, Zheng and Wu, Guanlong and Deng, Sen and Wang, Shuai and
+             Zhang, Yinqian},
+  title   = {{NetEcho}: From Real-World Streaming Side-Channels to Full
+             {LLM} Conversation Recovery},
+  journal = {arXiv preprint arXiv:2510.25472},
+  year    = {2025},
+  annote    = {VERIFIED but was wrongly marked "Anonymous" -- the paper is NOT
+             anonymous; full author list confirmed above (arXiv 2510.25472,
+             submitted Oct 29 2025, cs.CR). Abstract confirms NetEcho
+             recovers entire conversations (both prompts and responses)
+             directly from encrypted network traffic, achieving ~70% content
+             recovery across tested deployments (OpenAI, DeepSeek, etc.),
+             directly supporting the citing claim "full conversation
+             recovery". Bibtex key left unchanged (netecho2025) -- only one
+             \cite{} usage in shade-bench.tex, confirmed via grep}
+}
+
+% --- Encrypted traffic classification --------------------------------------
+
+@article{anderson2017tlsmalware,
+  author  = {Anderson, Blake and McGrew, David},
+  title   = {Identifying Encrypted Malware Traffic with Contextual Flow Data},
+  journal = {Proc. ACM Workshop on Artificial Intelligence and Security (AISec)},
+  year    = {2016},
+  doi     = {10.1145/2996758.2996768},
+  annote    = {VERIFIED via ACM DL and DBLP -- two authors, correct title,
+             correct venue/year exactly as cited. Note: the "closely related
+             paper" concern in the original TODO was "Deciphering Malware's
+             Use of TLS (Without Decryption)" (Anderson, Paul \& McGrew, J.
+             Computer Virology and Hacking Techniques, 2017/2018) -- that one
+             has THREE authors, so it does not match this citation as
+             written; no disambiguation error found. Actual content (random
+             forest combining NetFlow metrics, packet-length sequences, and
+             TLS ClientHello metadata to distinguish malware from benign
+             traffic without decryption) directly supports the claim as
+             written. No correction needed beyond adding the DOI}
+}
+
+@inproceedings{taylor2016appscanner,
+  author    = {Taylor, Vincent F. and Spolaor, Riccardo and Conti, Mauro and
+               Martinovic, Ivan},
+  title     = {{AppScanner}: Automatic Fingerprinting of Smartphone Apps from
+               Encrypted Network Traffic},
+  booktitle = {IEEE European Symposium on Security and Privacy (EuroS\&P)},
+  year      = {2016},
+  doi       = {10.1109/EuroSP.2016.40},
+  annote      = {VERIFIED via IEEE Xplore and the University of Oxford CS
+               publications page -- authors, title, venue, and year all
+               match exactly. Content (fingerprinting individual smartphone
+               apps from statistical features of encrypted TLS flows)
+               directly supports the claim as written. No correction needed
+               beyond adding the DOI}
+}
+
+@article{lotfollahi2020deeppacket,
+  author  = {Lotfollahi, Mohammad and Jafari Siavoshani, Mahdi and
+             Shirali Hossein Zade, Ramin and Saberian, Mohammdsadegh},
+  title   = {Deep Packet: A Novel Approach for Encrypted Traffic
+             Classification Using Deep Learning},
+  journal = {Soft Computing},
+  year    = {2020},
+  doi     = {10.1007/s00500-019-04030-2},
+  annote    = {VERIFIED via Springer and DBLP -- authors, title, journal, year
+             all match. Abstract confirms a stacked-autoencoder/CNN pipeline
+             unifying feature extraction and classification for encrypted
+             traffic, directly supporting the claim as written. No correction
+             needed beyond adding the DOI}
+}
+
+@article{rezaei2019dltraffic,
+  author  = {Rezaei, Shahbaz and Liu, Xin},
+  title   = {Deep Learning for Encrypted Traffic Classification: An Overview},
+  journal = {IEEE Communications Magazine},
+  year    = {2019},
+  annote    = {VERIFIED via arXiv (1810.07906) and Semantic Scholar -- authors,
+             title, venue, year all correct. Caveat on framing (not a factual
+             error): this is a SURVEY paper proposing a general framework and
+             reviewing deep-learning methods, not itself a paper operating on
+             packet sequences -- citing it alongside lotfollahi2020deeppacket
+             as an instance of "deep learning approaches operating on packet
+             sequences" is defensible but slightly loose. Optional: soften
+             the citing sentence to distinguish "proposed in [11], surveyed in
+             [12]"}
+}
+
+@inproceedings{sirinam2018deepfingerprinting,
+  author    = {Sirinam, Payap and Imani, Mohsen and Juarez, Marc and
+               Wright, Matthew},
+  title     = {Deep Fingerprinting: Undermining Website Fingerprinting
+               Defenses with Deep Learning},
+  booktitle = {ACM CCS},
+  year      = {2018},
+  annote      = {VERIFIED (arXiv:1801.02265, confirmed on DBLP). Shows a
+               deep-learning classifier defeating WTF-PAD and Walkie-Talkie
+               website-fingerprinting defenses: >90% accuracy against WTF-PAD
+               (vs. 98% undefended), 49.7% against Walkie-Talkie -- i.e.
+               defenses meaningfully degrade attack accuracy but do not
+               eliminate identifiability entirely. Matches the citing claim
+               well; this half of the shared sentence with dyer2012peekaboo
+               is accurate as originally phrased}
+}
+
+@inproceedings{dyer2012peekaboo,
+  author    = {Dyer, Kevin P. and Coull, Scott E. and Ristenpart, Thomas and
+               Shrimpton, Thomas},
+  title     = {Peek-a-Boo, {I} Still See You: Why Efficient Traffic Analysis
+               Countermeasures Fail},
+  booktitle = {IEEE Symposium on Security and Privacy},
+  year      = {2012},
+  annote      = {VERIFIED (DBLP: conf/sp/DyerCRS12). Directly relevant to E3
+               padding, but the shared sentence with sirinam2018deepfingerprinting
+               ("degrade but do not eliminate identifiability") UNDERSELLS
+               this paper's actual finding and has been corrected in
+               shade-bench.tex: Dyer et al. show lightweight/efficient
+               countermeasures (packet-length padding schemes, traffic
+               morphing) essentially FAIL OUTRIGHT -- accuracy stays 80%+ at
+               k=128 sites and 98%+ at k=2, because classifiers exploit
+               coarse features (timing, bandwidth, bursts) these efficient
+               defenses don't hide. This is "defenses fail almost
+               completely," a stronger/different result than "degrade but do
+               not eliminate" -- that phrasing reads more like Sirinam/DF's
+               finding than Dyer's. Citation itself is correct; only the
+               shared-sentence characterization needed splitting}
+}
+
+@inproceedings{wright2008voip,
+  author    = {Wright, Charles V. and Ballard, Lucas and Coull, Scott E. and
+               Monrose, Fabian and Masson, Gerald M.},
+  title     = {Spot Me if You Can: Uncovering Spoken Phrases in Encrypted
+               {VoIP} Conversations},
+  booktitle = {IEEE Symposium on Security and Privacy},
+  year      = {2008},
+  annote      = {VERIFIED (IEEE Xplore document 4531143; also published in ACM
+               TISSEC). Because VBR-encoded VoIP produces packet sizes that
+               vary with phonetic content, an HMM-based classifier trained on
+               phoneme pronunciations identifies spoken phrases from
+               encrypted packet-size sequences alone (~50% accuracy overall,
+               >90% for some phrases) -- exactly the "classic
+               size-leaks-content" result as characterized. No correction
+               needed}
+}
+
+@inproceedings{schuster2017burst,
+  author    = {Schuster, Roei and Shmatikov, Vitaly and Tromer, Eran},
+  title     = {Beauty and the Burst: Remote Identification of Encrypted
+               Video Streams},
+  booktitle = {USENIX Security Symposium},
+  year      = {2017},
+  annote      = {VERIFIED (USENIX proceedings, DBLP: conf/uss/SchusterST17).
+               MPEG-DASH segmentation causes content-dependent packet bursts
+               even in encrypted streams; a CNN classifier fingerprints
+               specific YouTube videos from burst size patterns (98.8%
+               recall, near-zero false positives) even via a remote timing
+               side channel. Directly supports both the general claim and the
+               note on relevance to the benign-video hard negative. No
+               correction needed}
+}
+
+% --- Industry sources -------------------------------------------------------
+% Vendor material. Cite sparingly and only for claims about deployed practice,
+% never for scientific claims.
+
+@misc{corelight2026shadowai,
+  author       = {{Corelight}},
+  title        = {Shadow {AI} Detection: See and Govern {AI} Traffic},
+  howpublished = {\url{https://corelight.com/blog/shadow-ai-detection}},
+  year         = {2026},
+  annote         = {VERIFIED, accessed 2026-08 -- blog post dated 2026-07-22,
+                  Corelight Sensor v29.1.2, confirms "shadow AI application
+                  identification" covering "over 80 new distinct AI
+                  services... more than 100 domain-pattern rules," integrated
+                  into Zeek logs, and explicitly names "AI proxy and
+                  aggregator services" as "among the most sophisticated
+                  evasion categories." Both claims in the paper are
+                  accurately represented ("scores of providers" fairly
+                  paraphrases "over 80"; evasion-category claim matches
+                  almost verbatim). No exaggeration detected}
+}
+
+@misc{microsoft2026shadowai,
+  author       = {{Microsoft}},
+  title        = {Shadow {AI} Discovery in {Global Secure Access}},
+  howpublished = {Microsoft Entra documentation, Microsoft Learn,
+                  \url{https://learn.microsoft.com/en-us/entra/global-secure-access/concept-shadow-ai-discovery}},
+  year         = {2026},
+  annote         = {VERIFIED but title was WRONG and has been corrected: the
+                  primary Microsoft documentation page is titled "Shadow AI
+                  discovery in Global Secure Access" (a sub-feature of
+                  Microsoft Entra Global Secure Access), not a generic
+                  "Shadow AI discovery in Microsoft Entra." Underlying claim
+                  is accurate: docs confirm it is "a network-based feature"
+                  that "identifies traffic to AI services like ChatGPT,
+                  Claude, SaaS MCP servers, and AI Model Provider
+                  frameworks... by analyzing network traffic," supporting
+                  the claim that identity platforms perform comparable
+                  discovery from traffic to AI endpoints}
+}
+
+@misc{airia2026shadowai,
+  author       = {{Airia}},
+  title        = {Shadow {AI} in the Enterprise: How to Discover and Control
+                  Unsanctioned {AI} Tools},
+  howpublished = {\url{https://airia.com/blog/shadow-ai-enterprise-discovery-control/}},
+  year         = {2026},
+  annote         = {VERIFIED, blog exists at the cited URL. States local/
+                  on-device systems "may never generate detectable network
+                  traffic to external AI providers, making them invisible to
+                  perimeter-based security controls" -- supports both paper
+                  claims about on-device inference. HOWEVER the source's
+                  language is HEDGED ("may never generate detectable...
+                  traffic") versus the paper's more absolute original
+                  phrasing ("generate no external traffic at all... by
+                  construction" / "acknowledged to generate no external
+                  traffic... entirely") -- a minor but real overstatement of
+                  certainty relative to the source. Both instances in
+                  shade-bench.tex have been softened to match the source's
+                  hedged framing (see prose edits)}
+}

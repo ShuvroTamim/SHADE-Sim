@@ -1,0 +1,14 @@
+{
+ "url": "https://api.anthropic.mock/v1/messages",
+ "profile": "default",
+ "n_sessions": 20,
+ "n_gaps": 2440,
+ "delay_ks_D": 0.30451,
+ "delay_ks_p": 0.0,
+ "delay_obs_mean_ms": 14.358,
+ "delay_ref_mean_ms": 13.113,
+ "ttft_ks_D": 0.25,
+ "read_size_mean_B": 124.43,
+ "threshold": 0.15,
+ "pass": false
+}

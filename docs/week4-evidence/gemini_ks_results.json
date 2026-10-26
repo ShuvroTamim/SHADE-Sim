@@ -1,0 +1,42 @@
+{
+  "downstream payload size": {
+    "statistic": 0.8466881920795948,
+    "pvalue": 5.99859587265755e-295,
+    "n_emulated": 443151,
+    "n_real": 363,
+    "emu_mean": 217.4086349799504,
+    "emu_median": 190,
+    "real_mean": 161.0716253443526,
+    "real_median": 77
+  },
+  "upstream payload size": {
+    "statistic": 0.6220410239931449,
+    "pvalue": 4.3191591658260815e-71,
+    "n_emulated": 12448,
+    "n_real": 192,
+    "emu_mean": 285.0909383033419,
+    "emu_median": 248.0,
+    "real_mean": 125.828125,
+    "real_median": 87.0
+  },
+  "downstream inter-arrival": {
+    "statistic": 0.5256755933197603,
+    "pvalue": 9.823357629498606e-94,
+    "n_emulated": 439136,
+    "n_real": 362,
+    "emu_mean": 3.3417831691170514,
+    "emu_median": 0.013033151626586914,
+    "real_mean": 3.455577080421026,
+    "real_median": 0.0603029727935791
+  },
+  "upstream inter-arrival": {
+    "statistic": 0.9634047990225385,
+    "pvalue": 3.4218360858981244e-254,
+    "n_emulated": 8433,
+    "n_real": 191,
+    "emu_mean": 173.17308913656333,
+    "emu_median": 0.0015141963958740234,
+    "real_mean": 6.5469142192321295,
+    "real_median": 0.3285560607910156
+  }
+}

@@ -1,0 +1,18 @@
+NAME                        IMAGE                    COMMAND                  SERVICE         CREATED         STATUS         PORTS
+shade-sim-dns-1             coredns/coredns:1.11.3   "/coredns -conf /etc…"   dns             2 minutes ago   Up 2 minutes   53/tcp, 53/udp
+shade-sim-emp-01-1          shade/endpoint:0.1       "/entrypoint.sh"         emp-01          2 minutes ago   Up 2 minutes   
+shade-sim-emp-02-1          shade/endpoint:0.1       "/entrypoint.sh"         emp-02          2 minutes ago   Up 2 minutes   
+shade-sim-emp-03-1          shade/endpoint:0.1       "/entrypoint.sh"         emp-03          2 minutes ago   Up 2 minutes   
+shade-sim-emp-04-1          shade/endpoint:0.1       "/entrypoint.sh"         emp-04          2 minutes ago   Up 2 minutes   
+shade-sim-emp-05-1          shade/endpoint:0.1       "/entrypoint.sh"         emp-05          2 minutes ago   Up 2 minutes   
+shade-sim-emp-06-1          shade/endpoint:0.1       "/entrypoint.sh"         emp-06          2 minutes ago   Up 2 minutes   
+shade-sim-emp-07-1          shade/endpoint:0.1       "/entrypoint.sh"         emp-07          2 minutes ago   Up 2 minutes   
+shade-sim-emp-08-1          shade/endpoint:0.1       "/entrypoint.sh"         emp-08          2 minutes ago   Up 2 minutes   
+shade-sim-gw-1              shade/gateway:0.1        "/entrypoint.sh"         gw              2 minutes ago   Up 2 minutes   
+shade-sim-svc-anthropic-1   shade/mock:0.1           "/route_and_start.sh…"   svc-anthropic   2 minutes ago   Up 2 minutes   443/tcp
+shade-sim-svc-copilot-1     shade/mock:0.1           "/route_and_start.sh…"   svc-copilot     2 minutes ago   Up 2 minutes   443/tcp
+shade-sim-svc-hf-1          shade/mock:0.1           "/route_and_start.sh…"   svc-hf          2 minutes ago   Up 2 minutes   443/tcp
+shade-sim-svc-openai-1      shade/mock:0.1           "/route_and_start.sh…"   svc-openai      2 minutes ago   Up 2 minutes   443/tcp
+shade-sim-svc-saas-1        shade/mock:0.1           "/route_and_start.sh…"   svc-saas        2 minutes ago   Up 2 minutes   443/tcp
+shade-sim-svc-web-1         shade/mock:0.1           "/route_and_start.sh…"   svc-web         2 minutes ago   Up 2 minutes   443/tcp
+shade-sim-zeek-1            shade/zeek:0.1           "/entrypoint.sh"         zeek            2 minutes ago   Up 2 minutes   

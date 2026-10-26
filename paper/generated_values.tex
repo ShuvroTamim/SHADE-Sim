@@ -1,0 +1,186 @@
+% ===================================================================
+% GENERATED FILE -- DO NOT EDIT.
+% Produced by paper/make_values.py from experiment artifacts.
+% generated: 2026-09-21T05:02:14.239500+00:00
+% Any number in the paper that is not one of these macros is
+% untraceable and will be flagged by paper/audit.py.
+% ===================================================================
+
+% --- dataset ---
+\newcommand{\vNFlows}{60\,251}
+\newcommand{\vNFeatures}{114}
+\newcommand{\vNEndpoints}{24}
+\newcommand{\vDatasetSHA}{\texttt{58c6c6c3a39edd21}}
+\newcommand{\vNBenignWeb}{20\,207}
+\newcommand{\vNBenignSaas}{16\,006}
+\newcommand{\vNBenignMail}{8\,823}
+\newcommand{\vNShadowAiChat}{4\,138}
+\newcommand{\vNShadowAiBulk}{3\,813}
+\newcommand{\vNBenignFilesync}{2\,634}
+\newcommand{\vNSanctionedAi}{1\,845}
+\newcommand{\vNBenignChat}{1\,743}
+\newcommand{\vNBenignVideo}{1\,042}
+\newcommand{\vNflowsEzero}{57\,602}
+\newcommand{\vNflowsEthree}{917}
+\newcommand{\vNflowsEone}{881}
+\newcommand{\vNflowsEtwo}{851}
+
+% --- calibration ---
+\newcommand{\vCalModel}{pooled: llama3.2:3b + qwen2.5:0.5b + qwen2.5:1.5b}
+\newcommand{\vCalSessions}{110}
+\newcommand{\vCalTokens}{11\,040}
+\newcommand{\vDelayMedian}{12.0}
+\newcommand{\vDelayPfive}{6.2}
+\newcommand{\vDelayPninefive}{22.1}
+\newcommand{\vDelayMu}{2.471}
+\newcommand{\vDelaySigma}{0.482}
+\newcommand{\vTokensPerSec}{83.3}
+
+% --- RQ1: detection under E0 ---
+\newcommand{\vBzeroFOne}{1.000}
+\newcommand{\vBzeroAcc}{1.000}
+\newcommand{\vBzeroFPR}{0.0000}
+\newcommand{\vBzeroAUC}{1.000}
+\newcommand{\vBzeroMsPerFlow}{0.0009}
+\newcommand{\vBzeroSanctionedFlagged}{0.0\%}
+\newcommand{\vBoneFOne}{0.978}
+\newcommand{\vBoneAcc}{0.995}
+\newcommand{\vBoneFPR}{0.0003}
+\newcommand{\vBoneAUC}{1.000}
+\newcommand{\vBoneMsPerFlow}{0.0018}
+\newcommand{\vBoneSanctionedFlagged}{5.5\%}
+\newcommand{\vBtwoFOne}{0.711}
+\newcommand{\vBtwoAcc}{0.959}
+\newcommand{\vBtwoFPR}{0.0338}
+\newcommand{\vBtwoAUC}{0.993}
+\newcommand{\vBtwoMsPerFlow}{0.0009}
+\newcommand{\vBtwoSanctionedFlagged}{74.7\%}
+\newcommand{\vBthreeFOne}{0.683}
+\newcommand{\vBthreeAcc}{0.872}
+\newcommand{\vBthreeFPR}{n/a}
+\newcommand{\vBthreeAUC}{n/a}
+\newcommand{\vBthreeMsPerFlow}{0.0066}
+\newcommand{\vBestDetector}{B1-trees}
+\newcommand{\vBestFOne}{0.978}
+
+% --- RQ2: leave-one-provider-out ---
+\newcommand{\vLOPOApiAnthropicMock}{0.051}
+\newcommand{\vLOPOApiOpenaiMock}{0.011}
+\newcommand{\vLOPOHuggingfaceMock}{0.006}
+\newcommand{\vLOPOMean}{0.023}
+\newcommand{\vLOPOMin}{0.006}
+
+% --- RQ3: evasion degradation ---
+\newcommand{\vBzeroEzeroFOne}{1.000}
+\newcommand{\vBoneEzeroFOne}{0.997}
+\newcommand{\vBtwoEzeroFOne}{0.679}
+\newcommand{\vBthreeEzeroFOne}{0.672}
+\newcommand{\vBzeroEoneFOne}{0.882}
+\newcommand{\vBoneEoneFOne}{0.960}
+\newcommand{\vBtwoEoneFOne}{0.734}
+\newcommand{\vBthreeEoneFOne}{0.674}
+\newcommand{\vBzeroEtwoFOne}{1.000}
+\newcommand{\vBoneEtwoFOne}{0.539}
+\newcommand{\vBtwoEtwoFOne}{0.588}
+\newcommand{\vBthreeEtwoFOne}{0.451}
+\newcommand{\vBzeroEthreeFOne}{1.000}
+\newcommand{\vBoneEthreeFOne}{0.839}
+\newcommand{\vBtwoEthreeFOne}{0.631}
+\newcommand{\vBthreeEthreeFOne}{0.521}
+\newcommand{\vBzeroEfiveFOne}{0.000}
+\newcommand{\vBoneEfiveFOne}{0.000}
+\newcommand{\vBtwoEfiveFOne}{0.000}
+\newcommand{\vBthreeEfiveFOne}{0.000}
+
+% --- overhead ---
+\newcommand{\vFlowsPerSec}{620\,331}
+\newcommand{\vMsPerFlow}{0.0016}
+
+% --- detection latency ---
+\newcommand{\vLatFOneonezero}{0.762}
+\newcommand{\vLatFOnetwozero}{0.994}
+\newcommand{\vLatFOnefourzero}{0.993}
+\newcommand{\vLatFOneeightzero}{0.993}
+\newcommand{\vLatFOneonesixzero}{0.987}
+
+% --- Section VIII: residual exposure ---
+\newcommand{\vExpRone}{4530.7}
+\newcommand{\vExpRoneLo}{3969.4}
+\newcommand{\vExpRoneHi}{5066.4}
+\newcommand{\vExpRoneDetected}{0.0\%}
+\newcommand{\vExpRtwo}{2228.5}
+\newcommand{\vExpRtwoLo}{1895.4}
+\newcommand{\vExpRtwoHi}{2600.1}
+\newcommand{\vExpRtwoDetected}{48.1\%}
+\newcommand{\vExpRthree}{246.3}
+\newcommand{\vExpRthreeLo}{154.2}
+\newcommand{\vExpRthreeHi}{350.0}
+\newcommand{\vExpRthreeDetected}{84.3\%}
+\newcommand{\vExpRatio}{18.39}
+\newcommand{\vExpVerdict}{R3 leaks LESS than R1}
+\newcommand{\vExpRobust}{consistent}
+\newcommand{\vExpTrials}{2000}
+\newcommand{\vExpEmployees}{200}
+\newcommand{\vExpDays}{5}
+
+%% --- Section V: dataset composition (E0) ---
+\newcommand{\vDsNBenignChat}{1\,659}
+\newcommand{\vDsPctBenignChat}{2.9}
+\newcommand{\vDsDurBenignChat}{138.6}
+\newcommand{\vDsNBenignFilesync}{2\,534}
+\newcommand{\vDsPctBenignFilesync}{4.4}
+\newcommand{\vDsDurBenignFilesync}{122.1}
+\newcommand{\vDsNBenignMail}{8\,447}
+\newcommand{\vDsPctBenignMail}{14.7}
+\newcommand{\vDsDurBenignMail}{63.7}
+\newcommand{\vDsNBenignSaas}{15\,301}
+\newcommand{\vDsPctBenignSaas}{26.6}
+\newcommand{\vDsDurBenignSaas}{35.1}
+\newcommand{\vDsNBenignVideo}{1\,009}
+\newcommand{\vDsPctBenignVideo}{1.8}
+\newcommand{\vDsDurBenignVideo}{66.5}
+\newcommand{\vDsNBenignWeb}{19\,312}
+\newcommand{\vDsPctBenignWeb}{33.5}
+\newcommand{\vDsDurBenignWeb}{97.3}
+\newcommand{\vDsNSanctionedAi}{1\,761}
+\newcommand{\vDsPctSanctionedAi}{3.1}
+\newcommand{\vDsDurSanctionedAi}{1.8}
+\newcommand{\vDsNShadowAiBulk}{3\,624}
+\newcommand{\vDsPctShadowAiBulk}{6.3}
+\newcommand{\vDsDurShadowAiBulk}{420.5}
+\newcommand{\vDsNShadowAiChat}{3\,955}
+\newcommand{\vDsPctShadowAiChat}{6.9}
+\newcommand{\vDsDurShadowAiChat}{205.0}
+
+%% --- Section V: mean flow shape by class (E0) ---
+\newcommand{\vFsDurBenignWeb}{97.3}
+\newcommand{\vFsRespBBenignWeb}{57\,004}
+\newcommand{\vFsRespPktsBenignWeb}{45.1}
+\newcommand{\vFsBppBenignWeb}{1109.6}
+\newcommand{\vFsDurBenignVideo}{66.5}
+\newcommand{\vFsRespBBenignVideo}{2\,992\,265}
+\newcommand{\vFsRespPktsBenignVideo}{2030.7}
+\newcommand{\vFsBppBenignVideo}{1473.2}
+\newcommand{\vFsDurBenignChat}{138.6}
+\newcommand{\vFsRespBBenignChat}{6\,585}
+\newcommand{\vFsRespPktsBenignChat}{18.9}
+\newcommand{\vFsBppBenignChat}{229.3}
+\newcommand{\vFsDurSanctionedAi}{1.8}
+\newcommand{\vFsRespBSanctionedAi}{29\,986}
+\newcommand{\vFsRespPktsSanctionedAi}{113.8}
+\newcommand{\vFsBppSanctionedAi}{267.4}
+\newcommand{\vFsDurShadowAiChat}{205.0}
+\newcommand{\vFsRespBShadowAiChat}{28\,874}
+\newcommand{\vFsRespPktsShadowAiChat}{112.6}
+\newcommand{\vFsBppShadowAiChat}{255.0}
+\newcommand{\vFsDurShadowAiBulk}{420.5}
+\newcommand{\vFsRespBShadowAiBulk}{72\,434}
+\newcommand{\vFsRespPktsShadowAiBulk}{56.1}
+\newcommand{\vFsBppShadowAiBulk}{1300.6}
+
+% --- D29: feature-family ablation ---
+\newcommand{\vAblFulloneonefour}{0.978}
+\newcommand{\vAblSize}{0.978}
+\newcommand{\vAblTiming}{0.633}
+\newcommand{\vAblStructural}{0.502}
+

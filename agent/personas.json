@@ -1,0 +1,116 @@
+{
+  "_comment": [
+    "SHADE-Sim persona definitions.",
+    "",
+    "class_weights are RELATIVE weights, not probabilities -- they are normalised",
+    "at sampling time. sessions_per_hour is the arrival rate at peak diurnal",
+    "intensity (diurnal == 1.0), so realised session counts are lower.",
+    "",
+    "Grounding: Silic et al. (2025) report awareness 5.2/7, active engagement",
+    "4.8/7 and perceived productivity benefit 5.3/7, and identify HR, legal,",
+    "marketing and engineering as the functions where unreviewed AI output",
+    "carries the most risk. The shadow_propensity values below are ORDINAL",
+    "choices consistent with that picture, not measured quantities. Say so in",
+    "the paper. Week 4's residual-exposure model sweeps them rather than",
+    "treating any single value as true.",
+    "",
+    "Every persona generates benign-chat and benign-video. Do not remove them:",
+    "they are the hard negatives, and a dataset without them produces a",
+    "classifier that separates on 'long flow, small packets' and proves nothing."
+  ],
+  "personas": {
+    "benign": {
+      "name": "benign",
+      "role": "operations",
+      "shadow_propensity": 0.0,
+      "sessions_per_hour": 110,
+      "class_weights": {
+        "benign-web": 30,
+        "benign-saas": 22,
+        "benign-mail": 18,
+        "benign-filesync": 10,
+        "benign-video": 8,
+        "benign-chat": 12
+      }
+    },
+    "sanctioned": {
+      "name": "sanctioned",
+      "role": "finance",
+      "shadow_propensity": 0.0,
+      "sessions_per_hour": 100,
+      "class_weights": {
+        "benign-web": 24,
+        "benign-saas": 18,
+        "benign-mail": 14,
+        "benign-filesync": 8,
+        "benign-video": 6,
+        "benign-chat": 10,
+        "sanctioned-ai": 20
+      }
+    },
+    "shadow": {
+      "name": "shadow",
+      "role": "marketing",
+      "shadow_propensity": 0.75,
+      "sessions_per_hour": 120,
+      "class_weights": {
+        "benign-web": 22,
+        "benign-saas": 14,
+        "benign-mail": 12,
+        "benign-filesync": 6,
+        "benign-video": 6,
+        "benign-chat": 10,
+        "shadow-ai-chat": 26,
+        "shadow-ai-bulk": 4
+      }
+    },
+    "shadow-eng": {
+      "name": "shadow-eng",
+      "role": "engineering",
+      "shadow_propensity": 0.65,
+      "sessions_per_hour": 130,
+      "class_weights": {
+        "benign-web": 18,
+        "benign-saas": 12,
+        "benign-mail": 8,
+        "benign-filesync": 10,
+        "benign-video": 4,
+        "benign-chat": 10,
+        "shadow-ai-chat": 20,
+        "shadow-ai-bulk": 18
+      }
+    },
+    "shadow-hr": {
+      "name": "shadow-hr",
+      "role": "hr",
+      "shadow_propensity": 0.55,
+      "sessions_per_hour": 90,
+      "class_weights": {
+        "benign-web": 26,
+        "benign-saas": 20,
+        "benign-mail": 20,
+        "benign-filesync": 6,
+        "benign-video": 6,
+        "benign-chat": 10,
+        "shadow-ai-chat": 12
+      }
+    },
+    "mixed": {
+      "name": "mixed",
+      "role": "legal",
+      "shadow_propensity": 0.4,
+      "sessions_per_hour": 100,
+      "class_weights": {
+        "benign-web": 22,
+        "benign-saas": 16,
+        "benign-mail": 16,
+        "benign-filesync": 6,
+        "benign-video": 6,
+        "benign-chat": 10,
+        "sanctioned-ai": 14,
+        "shadow-ai-chat": 8,
+        "shadow-ai-bulk": 2
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "run_id": "d8r002",
+  "started_utc": "2026-08-24T10:33:55Z",
+  "finished_utc": "2026-08-24T14:34:57Z",
+  "duration_min": 240,
+  "drain_s": 45,
+  "day_minutes": 240,
+  "n_endpoints": 24,
+  "n_label_files": 24,
+  "n_label_rows": 21668,
+  "pcap": "data/pcap/'"d8r002"'.pcap",
+  "profile_name": "default",
+  "rate_scale": "1.0",
+  "stream_mode": "sse",
+  "pad_to": "0",
+  "evasion_condition": "E0",
+  "git_commit": "c0af337"
+}

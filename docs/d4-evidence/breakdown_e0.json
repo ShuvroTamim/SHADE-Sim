@@ -1,0 +1,14 @@
+{
+ "url": "https://api.openai.mock/v1/chat/completions",
+ "profile": "default",
+ "n_sessions": 10,
+ "n_gaps": 620,
+ "delay_ks_D": 0.26452,
+ "delay_ks_p": 0.0,
+ "delay_obs_mean_ms": 13.767,
+ "delay_ref_mean_ms": 12.916,
+ "ttft_ks_D": 0.2,
+ "read_size_mean_B": 167.05,
+ "threshold": 0.15,
+ "pass": false
+}
