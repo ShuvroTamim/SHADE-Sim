@@ -1,203 +1,151 @@
-# SHADE-Sim — D1–D2 Testbed Skeleton
+# SHADE-Sim
 
-Gateway · DNS · internal CA · 8 endpoints · 6 mock services · Zeek sensor.
+SHADE-Sim is a simulator for testing shadow-AI detection on enterprise networks. It builds a small corporate network in Docker, sends realistic AI and non-AI traffic through a gateway, captures it, and turns the capture into labelled flow data. Detectors can then be tested on that data.
 
-**Gate for these two days:** the stack comes up, endpoints route through the gateway,
-TLS validates against the internal CA, and Zeek writes non-empty `conn.log` and
-`ssl.log` containing real endpoint IPs and correct SNI values.
+"Shadow AI" means AI tools that staff use without approval, for example a personal ChatGPT account used at work, as opposed to a sanctioned tool such as Microsoft Copilot.
+
+This repository is the code for the Flinders University Masters project report *SHADE-Bench* (ENGR9710A/B). The simulator is the main contribution. SHADE-Bench, the dataset it produced, and the four example detectors are used to show that the simulator works.
+
+Author: Tamim Ahmed Shapon
 
 ---
 
-## 1. Quick start
+## 1. Quick example: reproduce the report figures (about 1 minute, no Docker)
+
+This rebuilds the result figures and tables from the saved results file `results/results.json`.
 
 ```bash
-cd shade-sim
-make up        # build + start, waits 20s
-make verify    # runs the 10-part D1-D2 gate check
+git clone https://github.com/ShuvroTamim/SHADE-Sim.git
+cd SHADE-Sim
+pip install -r requirements.txt
+python3 models/figures.py --results results/results.json --out figs/
 ```
 
-Expected tail of `make verify`:
+It writes these files into `figs/`:
 
-```
-===============================
- PASS: 34   FAIL: 0
- D1-D2 GATE: CLEARED -> proceed to D3-D4 (timing calibration)
-```
-
-Other targets: `make probe` (generate traffic), `make zeeklogs`, `make logs`,
-`make down`, `make clean` (wipes volumes and captured data).
-
-Requirements: Docker Engine 24+ with Compose v2, ~4 GB RAM, ~10 GB disk. Linux
-host strongly preferred — on Docker Desktop for macOS/Windows the `sysctls` and
-`ethtool` steps behave differently inside the VM (see §6).
-
----
-
-## 2. Topology
-
-```
-   corp 172.28.0.0/24  (internal)          inet 172.29.0.0/24  (internal)
-   ┌───────────────────────────┐          ┌──────────────────────────────┐
-   │ emp-01 .101  benign       │          │ svc-openai     .10           │
-   │ emp-02 .102  benign       │          │ svc-anthropic  .11           │
-   │ emp-03 .103  benign       │  ┌────┐  │ svc-hf         .12           │
-   │ emp-04 .104  sanctioned   ├──┤ gw ├──┤ svc-web        .20           │
-   │ emp-05 .105  shadow       │  │ .2 │  │ svc-saas       .21           │
-   │ emp-06 .106  shadow       │  └─┬──┘  │ svc-copilot    .30           │
-   │ emp-07 .107  shadow       │    │     └──────────────────────────────┘
-   │ emp-08 .108  mixed        │    │
-   │ dns    .53                │  ZEEK captures here (corp side, pre-NAT)
-   └───────────────────────────┘
-```
-
-**Both networks are `internal: true`.** Nothing in the testbed can reach the real
-internet. The CA container runs with `network_mode: none`. This is an ethics and
-validity property, not a convenience: it guarantees no accidental egress to a
-live AI provider and no contamination of captures by real background traffic.
-
-### Three design decisions worth defending in the paper
-
-**Zeek captures on the corp-side interface, not the internet side.** The gateway
-NATs `corp → inet` so the mock servers need no return routes. If Zeek sat on the
-inet interface every flow would appear to originate from `172.28.0.2` and
-per-endpoint attribution — the basis of all ground-truth labelling — would be
-destroyed. Check 8 in `verify.sh` fails loudly if this regresses.
-
-**Zeek runs in the gateway's network namespace** (`network_mode: "service:gw"`)
-rather than as a separate host with a SPAN port. Simpler, and it sees exactly
-what a gateway-resident sensor would. Side effect: restarting `gw` kills `zeek`.
-Restart both together.
-
-**`svc-copilot` sits on the inet side despite being "internal."** The sanctioned
-tool must traverse the gateway or the sensor cannot see it, and separating
-sanctioned from unsanctioned AI is the actual detection task. Note this as a
-topology simplification in the paper's threats-to-validity section.
-
----
-
-## 3. Traffic classes and ground truth
-
-`probe` on each endpoint emits one labelled session per class into
-`data/labels/events.csv` (`timestamp, emp_id, class, target, phase`):
-
-| Class | Path |
+| File | What it shows |
 |---|---|
-| `benign-web` | `www.news.mock`, `cdn.static.mock/bulk` |
-| `benign-saas` | 5× polling POST to `saas.crm.mock` |
-| `sanctioned-ai` | streamed completion from `copilot.corp.local` |
-| `shadow-ai-chat` | streamed completions from `api.openai.mock`, `api.anthropic.mock` |
-| `shadow-ai-bulk` | 8× 64 KB pulls from `huggingface.mock` |
+| `fig_degradation.pdf/.png` | Detector macro-F1 under each evasion condition |
+| `fig_confusion.pdf/.png` | 3-class confusion matrix for the tree detector (B1) |
+| `fig_lopo.pdf/.png` | Leave-one-provider-out recall |
+| `fig_latency.pdf/.png` | Accuracy against the number of packets observed |
+| `fig_importance.pdf/.png` | Top features |
+| `tables.tex` | The result tables in LaTeX |
 
-Labels join to Zeek flows on the 5-tuple plus time window. Because labels are
-generated by the traffic generator rather than annotated afterwards, the dataset
-has zero label noise — say this explicitly in the paper, it is a real advantage
-over datasets derived from live network captures.
+`results/results.json` was computed from `shade-bench-v2.csv`: 60,251 flows, 114 features, 24 endpoints, seed 42. The dataset's SHA-256 is stored in the file and in `data/dataset/shade-bench-v2.card.json`. The tree detector (B1) scores a macro-F1 of 0.978 on that data.
 
 ---
 
-## 4. Verified behaviour (measured, not assumed)
+## 2. Re-run the evaluation from the dataset
 
-The CA script and mock server were run outside Docker before packaging:
-
-- CA generates a root plus 6 leaf certs; `openssl verify` returns OK; multi-SAN
-  certs (e.g. `www.news.mock` + `cdn.static.mock`) issue correctly.
-- Client negotiated **TLS 1.3 / TLS_AES_256_GCM_SHA384**, validated the leaf
-  against the internal root, correct CN presented for the SNI sent.
-- Streaming endpoint produced **43 reads, 2,388 bytes, mean read 55.5 B,
-  inter-read gap mean 46.1 ms (sd 13.6, range 23–74 ms)**.
-
-That last line is the signature the project depends on: a long train of small
-packets at sub-100 ms spacing, unlike any bulk or browsing flow. It is present
-and measurable before any feature engineering has been done.
-
----
-
-## 5. What is deliberately a placeholder
-
-`mock/server.py` streams with `DELAY_MS_MEAN=45`, `DELAY_MS_JITTER=15`,
-`CHUNK_BYTES=28` — **invented numbers**. D3–D4 replaces them with a distribution
-fitted to a real local model:
+The dataset is too large for Git, so it is not in this repository. Download `shade-bench-v2.csv` from the Releases page of this repository and put it in `data/dataset/`. Check it against the SHA-256 in `data/dataset/shade-bench-v2.card.json`:
 
 ```bash
-ollama run qwen2.5:0.5b --verbose   # capture inter-token delays
+shasum -a 256 data/dataset/shade-bench-v2.csv
 ```
 
-Fit the observed delay distribution and the token-length distribution, then feed
-them in via the environment variables (already wired up). **Do not publish
-results using the current defaults** — traffic realism is the first thing a
-reviewer will attack, and unfitted timing is indefensible.
+Then run the detectors:
 
-Also placeholder: `probe.sh` runs one fixed session per class. D5–D6 replaces it
-with persona-driven generators that have diurnal rhythm, realistic think-time
-between prompts, and randomised session lengths.
+```bash
+python3 models/evaluate.py \
+  --dataset data/dataset/shade-bench-v2.csv \
+  --dataset-dir data/dataset \
+  --out results/ \
+  --experiments rq1,rq2,rq3,overhead
+python3 models/figures.py --results results/results.json --out figs/
+```
+
+The experiments are:
+
+| Name | Question |
+|---|---|
+| `rq1` | How well do the four detectors do, with 5-fold cross-validation grouped by endpoint? |
+| `rq2` | What happens when a provider is left out of training? |
+| `rq3` | What happens under evasion (E1 to E5)? |
+| `overhead` | How long does a prediction take? |
+| `latency` | How much traffic must be seen before the detector is right? Needs the `prefix_*.csv` files from the same Release. |
+
+The detectors are B0 (blocklist), B1 (gradient-boosted trees), B2 (small neural network) and B3 (isolation forest).
 
 ---
 
-## 6. Troubleshooting — the four things that actually go wrong
+## 3. Run the simulator
 
-**`ssl.log` is missing or empty, `conn.log` full of half-open flows.** Docker
-veth pairs deliver packets with invalid checksums, and Zeek drops them by
-default. Handled in three places: `zeek -C`, `redef ignore_checksums = T`, and
-`ethtool -K … rx off tx off` in the gateway entrypoint. If it still happens,
-confirm the gateway's `ethtool` calls succeeded (`make logs`) — on Docker Desktop
-they may silently fail, in which case `-C` alone must carry it.
+Requirements: Docker Engine 24+ with Compose v2, about 4 GB RAM and 10 GB disk, and Python 3 with the packages in `requirements.txt`. A Linux host is the best choice. On Docker Desktop for macOS or Windows the timing is slower and less steady, which is described in the report.
 
-**Endpoints cannot reach the mock services.** Check the default route:
-`docker compose exec emp-01 ip route`. It must read `default via 172.28.0.2`. If
-not, the endpoint lacks `NET_ADMIN`, or the gateway had not started when the
-endpoint booted — `docker compose restart emp-01`.
+```bash
+make up          # build and start the network (waits 20 s)
+make verify      # checks the testbed is working
+make down        # stop it
+```
 
-**Zeek reports no interface on 172.28.0.0/24.** Interface ordering in
-multi-homed containers is not deterministic, which is why nothing anywhere
-hardcodes `eth0`; both the gateway and Zeek resolve interfaces by subnet prefix.
-If this fails, `gw` has not attached to `corp` yet — the Zeek entrypoint already
-retries for 60 s, so check `docker compose logs gw` for a startup failure.
+To run the whole pipeline once, use the script:
 
-**`curl: (60) SSL certificate problem`.** The CA one-shot did not complete before
-the endpoint booted. `docker compose up ca` then restart endpoints. Never add
-`-k` to work around this: certificate validation is part of the realistic
-handshake being modelled.
+```bash
+bash scripts/reproduce.sh smoke    # about 35 minutes, proves the pipeline runs end to end
+bash scripts/reproduce.sh full     # about 14 hours, the full collection
+```
+
+Smoke mode uses short runs. Its numbers are not results. Only `full` mode output matches the report.
+
+Before the first run, `calibrate/profiles/default.json` holds the timing profile. The mock services will not start without a profile, on purpose.
+
+Run the self-test with `make selftest`.
 
 ---
 
-## 7. Files
+## 4. What the simulator builds
 
 ```
-docker-compose.yml      18 services, 2 internal networks, YAML anchors for the 8 endpoints
-Makefile                up / verify / probe / logs / clean
-ca/gen-certs.sh         idempotent root CA + 6 SAN leaf certs
-gateway/entrypoint.sh   subnet-based interface detection, ip_forward, MASQUERADE, offload off
-dns/Corefile            CoreDNS hosts zone, no forwarder (air-gapped)
-endpoint/entrypoint.sh  installs internal CA, sets default route via gw
-endpoint/probe.sh       labelled traffic generator (placeholder)
-mock/server.py          TLS server: benign paths + SSE streaming endpoint
-zeek/entrypoint.sh      resolves capture interface, launches zeek -C
-zeek/local.zeek         site policy; 30-min TCP inactivity timeout so one chat = one flow
-scripts/verify.sh       the 10-part D1-D2 gate check
-data/zeek/current/      conn.log, ssl.log, dns.log, x509.log land here
-data/labels/events.csv  ground truth
+ corporate network 172.28.0.0/24                emulated internet 172.29.0.0/24
+ ┌──────────────────────────────┐              ┌────────────────────────────────┐
+ │ 24 endpoints (agent personas)│   ┌───────┐  │ mock AI services (OpenAI-style,│
+ │ DNS (CoreDNS)                ├───┤gateway├──┤ Anthropic-style, HF-style)     │
+ │                              │   └───┬───┘  │ Copilot-style service          │
+ └──────────────────────────────┘       │      │ web and SaaS services          │
+                                  Zeek + tcpdump│ evasion: proxy, tunnel         │
+                                  (corporate side)└──────────────────────────────┘
 ```
 
-One non-obvious choice: `tcp_inactivity_timeout = 30 min`. Zeek's 5-minute
-default splits a single LLM conversation into several `conn.log` rows whenever
-the user pauses to read, which would wreck the session-rhythm features. Raising
-it keeps one conversation as one flow.
+Both networks are `internal: true`, so nothing in the testbed can reach the real internet. No real AI provider is contacted at any point.
+
+Labels come from the traffic generator, not from after-the-fact annotation, and each flow is joined to its label by the 5-tuple and time window.
 
 ---
 
-## 8. Gate criteria
+## 5. Folder guide
 
-Proceed to D3–D4 only when `make verify` reports zero failures, specifically:
+| Folder | What is in it |
+|---|---|
+| `agent/` | Endpoint traffic generator: personas, sessions, think-time |
+| `endpoint/` | Endpoint container setup and a probe script |
+| `mock/` | Mock AI, web and SaaS server (`server.py`) |
+| `evasion/` | Evasion services: proxy, tunnel, local model |
+| `gateway/` | Gateway: SNI relay, packet capture |
+| `dns/` | CoreDNS configuration |
+| `ca/` | Internal certificate authority (certificates are generated at start) |
+| `zeek/` | Zeek sensor configuration |
+| `calibrate/` | Timing calibration against local models, and emulation checks |
+| `features/` | Packet reader, flow feature extraction, dataset builder |
+| `models/` | Detectors, evaluation, ablation, figures |
+| `governance/` | Exposure model |
+| `scripts/` | Run, join, soak-test and reproduce scripts |
+| `tests/` | Self-test |
+| `data/` | Dataset cards, realism-check files and small feature files |
+| `results/` | Saved results used by the figure script |
+| `figs/` | The report figures |
+| `paper/` | LaTeX source for the paper draft |
+| `docs/` | Evidence from each stage of the work, and `docs/runbooks/` |
 
-- [ ] all 18 containers running
-- [ ] `emp-01` default route via `172.28.0.2`
-- [ ] all six domains resolve via CoreDNS
-- [ ] all six HTTPS health checks return 200 **without** `-k`
-- [ ] `conn.log`, `ssl.log`, `dns.log` non-empty
-- [ ] ≥6 distinct `172.28.0.10x` source IPs in `conn.log` (pre-NAT capture intact)
-- [ ] SNI `api.openai.mock` and `copilot.corp.local` both present in `ssl.log`
-- [ ] `data/labels/events.csv` populated
+`INDEX.md` lists the runbooks and where to find each stage. `VALIDATION.md` sets out the validation checks.
 
-If the stack is up but check 8 fails, stop and fix it before collecting anything.
-Every downstream label depends on it, and it is silently wrong rather than loudly
-broken.
+---
+
+## 6. Validation of the simulator
+
+The checks are in `VALIDATION.md`. The evidence files are in `docs/`, and the stage-by-stage notes are in `docs/runbooks/`. The checks cover:
+
+- label join rate in every collection run
+- packet loss over a long soak test
+- timing of the emulated services against the calibrated profile
+- comparison of simulator flows with flows from real AI services (`data/realism-check/`)
