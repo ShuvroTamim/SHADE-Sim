@@ -17,7 +17,7 @@ This rebuilds the result figures and tables from the saved results file `results
 ```bash
 git clone https://github.com/ShuvroTamim/SHADE-Sim.git
 cd SHADE-Sim
-pip install -r requirements.txt
+python3 -m pip install -r requirements.txt
 python3 models/figures.py --results results/results.json --out figs/
 ```
 
